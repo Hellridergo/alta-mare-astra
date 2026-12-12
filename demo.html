@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Alta Maré · GPT-6.3 Astra no Ultra</title>
+<style>
+  :root {
+    --noite: #09111c;
+    --creme: #fff4df;
+    --coral: #ff593f;
+    --cinza: #abb6c4;
+    --linha: #2a3542;
+    --fonte: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--noite); color: var(--creme); font: 1rem/1.4 var(--fonte) }
+  h1,h2,h3,p,figure,ul,fieldset { margin: 0 }
+  h2 { font-size: clamp(1.65rem,3.3vw,2.55rem); line-height: 1; letter-spacing: -.045em }
+  h3 { font-size: 1.16rem; letter-spacing: -.025em }
+  a { color: inherit; text-underline-offset: .24em }
+  button,select,input { font: inherit; color: inherit; cursor: pointer }
+  button { background: none; border: 0; padding: 0; text-align: left }
+  a:focus-visible,button:focus-visible,video:focus-visible,select:focus-visible,
+  input:focus-visible + label,.corte:has(input:focus-visible) {
+    outline: 3px solid var(--creme); outline-offset: 3px
+  }
+  [hidden] { display: none !important }
+  .pagina { width: min(92%,1400px); margin: auto }
+  .miudo { font: .79rem/1.4 var(--mono); color: var(--cinza); font-variant-numeric: tabular-nums }
+  .ficha,.secao,.cabecalho,.titulo { display: flex; align-items: center; justify-content: space-between; gap: 1rem }
+  .cabecalho { padding-block: clamp(1.4rem,4vw,3.2rem) clamp(1.2rem,3vw,2.1rem); flex-wrap: wrap }
+  .ficha { flex-direction: column; align-items: flex-end; gap: .4rem; font-size: .95rem }
+  h1 {
+    display: inline-flex; align-items: center; font: 1000 clamp(2.9rem,6.8vw,6rem)/1 "Arial Black",var(--fonte);
+    transform: skewX(-12deg); letter-spacing: -.045em; word-spacing: .045em; padding-left: .1em; padding-right: .14em;
+    -webkit-text-stroke: .02em currentColor;
+  }
+  h1::before { content: ""; width: .095em; height: .694em; background: var(--coral);
+               box-shadow: .145em 0 var(--coral); margin-right: .27em }
+  .cinema { display: grid; grid-template-columns: minmax(0,1fr) minmax(16.5rem,23%); gap: clamp(1.3rem,2.8vw,3rem) }
+  .tela { position: relative; align-self: start }
+  video,.janela { display: block; width: 100%; aspect-ratio: 16/9; background: #04080c }
+  .iniciar {
+    position: absolute; inset: 50% auto auto 50%; transform: translate(-50%,-50%);
+    width: clamp(3.5rem,6vw,5.4rem); aspect-ratio: 1; display: grid; place-items: center;
+    background: var(--coral); border-radius: 50%; box-shadow: 0 5px 26px #0004;
+  }
+  .iniciar::after { content:""; background: var(--noite); width: 32%; aspect-ratio: .86;
+                    margin-left: 7%; clip-path: polygon(0 0,100% 50%,0 100%) }
+  .iniciar:hover { background: var(--creme) }
+  .aviso { margin-top: .8rem; color: var(--creme) }
+  .tomadas { display: flex; flex-direction: column }
+  .tomadas .titulo { padding-bottom: .8rem }
+  .tomadas h2 { font-size: 1.22rem; letter-spacing: -.025em }
+  .tomadas ul { display: grid; flex: 1; grid-template-rows: repeat(8,1fr); padding: 0; list-style: none }
+  .tomadas li { border-top: 1px solid var(--linha) }
+  .tomadas li:last-child { border-bottom: 1px solid var(--linha) }
+  .tomadas button {
+    display: flex; align-items: center; gap: clamp(.8rem,1.2vw,1.25rem); width: 100%;
+    height: 100%; min-height: 2.7rem; padding: .47rem .6rem; font-weight: 600; font-size: .94rem;
+  }
+  .tomadas button:hover, .modelos a:hover { background-color: #ffffff09 }
+  .tomadas button[aria-current="true"] { box-shadow: inset 3px 0 var(--coral); background: #ff593f10 }
+  .tomadas button[aria-current="true"] span { color: #ff816c }
+  .seletor { display: none }
+  .secao { margin: clamp(2.7rem,6vw,5.2rem) 0 1.65rem; flex-wrap: wrap }
+  .dupla { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(1.3rem,2.8vw,3rem) }
+  figure .titulo { margin-bottom: .85rem; align-items: baseline }
+  .janela { position: relative; isolation: isolate; overflow: hidden }
+  .janela img { position: absolute; width: 100%; height: 100%; inset: 0; object-fit: cover; object-position: center top }
+  .janela img:last-of-type { object-position: center bottom }
+  .opcoes { display: flex; gap: .7rem; padding: 0; border: 0; margin-top: .9rem; min-width: 0 }
+  .opcoes input { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; margin: 0 }
+  .opcoes label {
+    cursor: pointer; border: 1px solid var(--linha); text-align: center; padding: .8rem .4rem;
+    font-size: .9rem; font-weight: 600; flex: 1; display: grid; place-items: center
+  }
+  .opcoes label:hover { border-color: var(--cinza) }
+  .opcoes input:checked + label { color: var(--noite); background: var(--creme); border-color: var(--creme) }
+  .corte { --x: 48% }
+  .corte img:last-of-type { clip-path: inset(0 0 0 var(--x)) }
+  .corte input { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize }
+  .corte .divisor { position: absolute; top: 0; height: 100%; left: var(--x); width: 2px;
+                    transform: translateX(-50%); background: var(--creme); box-shadow: 0 0 4px #0006 }
+  .divisor::before {
+    content: "↔"; display: grid; place-items: center; font-weight: bold;
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    background: var(--creme); color: var(--noite); width: 2.35rem; height: 2.35rem; border-radius: 50%;
+    box-shadow: 0 .15rem .8rem #0004; font-size: 1.4rem
+  }
+  figcaption { font-size: .94rem; line-height: 1.55; color: var(--cinza); margin-top: .85rem }
+  .modelos { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.5rem; margin-bottom: 3.4rem }
+  .modelos a {
+    border-block: 1px solid var(--linha); display: flex; align-items: center; gap: .85rem;
+    padding: 1.2rem .5rem; text-decoration: none; font-weight: 600; font-size: 1.1rem
+  }
+  .modelos img { width: clamp(62px,6vw,90px); aspect-ratio: 24/13; object-fit: cover; border-radius: 2px }
+  .modelos .miudo { margin-left: auto }
+  .modelos a::after { content: "↓"; color: var(--coral); font-size: 1.45rem }
+  .anterior { display: none }
+  @media(max-width: 1000px) {
+    .cinema { grid-template-columns: 1fr; gap: .85rem }
+    .tomadas { display: none }
+    .seletor { display: flex; align-items: center; gap: 1rem }
+    select { min-width: 0; flex: 1; border-radius: 0; background: var(--noite); border: 1px solid var(--linha);
+             padding: .8rem .5rem; font-size: 1rem }
+  }
+  @media(max-width: 720px) {
+    .cabecalho { flex-direction: column; align-items: flex-start; gap: .7rem }
+    .ficha { align-items: flex-start; gap: .17rem; font-size: .9rem }
+    .dupla,.modelos { grid-template-columns: minmax(0,1fr) }
+    .dupla { gap: 2.2rem }
+    .modelos { gap: 0 }
+    .modelos a + a { border-top: 0 }
+    .secao { margin-bottom: 1.3rem }
+    .seletor { gap: .6rem }
+    .seletor label { font-size: .82rem }
+    .titulo { gap: .4rem }
+    .miudo { font-size: .75rem }
+  }
+  @media(max-width: 380px) {
+    h1 { font-size: 12.5vw }
+    .seletor { display: grid; grid-template-columns: minmax(0,1fr); gap: .3rem }
+  }
+</style>
+<noscript><style>
+  .cinema,.dupla { display: block }
+  .tomadas,.seletor,.opcoes,.corte input,.divisor,.corte img:last-of-type,figcaption { display:none }
+  .janela { aspect-ratio: auto }
+  .janela img { position: static; height: auto; object-fit: contain; display: block }
+  figure { margin-bottom: 1.5rem }
+</style></noscript>
+</head>
+<body>
+<main class="pagina">
+  <header class="cabecalho">
+    <h1>ALTA MARÉ</h1>
+    <div class="ficha">
+      <p>GPT-6.3 Astra no Ultra · Codex</p>
+      <p class="miudo">C++ · 30 s · 720p · 24 fps · Estéreo</p>
+    </div>
+  </header>
+
+  <section class="cinema" aria-label="Perseguição em uma avenida tropical">
+    <div class="tela">
+      <video id="filme" controls playsinline preload="metadata" poster="media/capa.jpg"
+             aria-label="Alta Maré, perseguição de um esportivo por duas viaturas e um helicóptero"
+             src="media/alta-mare.mp4">
+        <a href="media/alta-mare.mp4">Abrir o vídeo em MP4</a>
+      </video>
+      <button class="iniciar" type="button" aria-label="Assistir a Alta Maré com som" hidden></button>
+      <p class="aviso" id="erro" role="alert" hidden>
+        Não foi possível reproduzir o vídeo. <a href="media/alta-mare.mp4">Abrir o MP4</a>
+      </p>
+    </div>
+    <nav class="tomadas" aria-labelledby="rotulo">
+      <div class="titulo">
+        <h2 id="rotulo">Tomadas</h2>
+        <span class="miudo" id="contador">01 / 08</span>
+      </div>
+      <ul id="lista"></ul>
+    </nav>
+    <div class="seletor">
+      <label for="escolha">Tomada</label>
+      <select id="escolha"></select>
+    </div>
+  </section>
+
+  <section aria-labelledby="mudancas">
+    <div class="secao"><h2 id="mudancas">Variações da cena</h2></div>
+    <div class="dupla">
+      <figure>
+        <div class="titulo"><h3>Câmera</h3><span class="miudo">6 s · Quadro 144</span></div>
+        <div class="janela">
+          <img src="media/cameras.jpg" alt="Duas viaturas seguem o esportivo vermelho. A sombra do helicóptero cruza o asfalto.">
+          <img id="frente" src="media/cameras.jpg" alt="O esportivo visto de frente, com o helicóptero no alto à direita." hidden>
+        </div>
+        <fieldset class="opcoes" aria-label="Escolha o ponto de vista">
+          <input type="radio" name="camera" id="atras" checked>
+          <label for="atras">Atrás das viaturas</label>
+          <input type="radio" name="camera" id="diante">
+          <label for="diante">De frente para o carro</label>
+        </fieldset>
+        <figcaption>Alterne a câmera e procure o helicóptero ou a sombra dele no mesmo instante.</figcaption>
+      </figure>
+      <figure>
+        <div class="titulo"><h3>Pintura</h3><span class="miudo">Vermelho / Azul</span></div>
+        <div class="janela corte">
+          <img src="media/cores.jpg" alt="O mesmo esportivo com pintura vermelha à esquerda e azul à direita.">
+          <img src="media/cores.jpg" alt="">
+          <span class="divisor" aria-hidden="true"></span>
+          <input type="range" min="0" max="100" value="48" id="pintura"
+                 aria-label="Proporção da pintura vermelha" aria-describedby="como-comparar">
+        </div>
+        <figcaption id="como-comparar">Arraste a linha para comparar as duas pinturas sob a mesma luz.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="baixar">
+    <div class="secao"><h2 id="baixar">Baixar modelos 3D</h2></div>
+    <div class="modelos">
+      <a href="models/Esportivo.glb" download="Esportivo.glb"><img src="media/esportivo-2.webp" alt="">Esportivo <span class="miudo">GLB</span></a>
+      <a href="models/Viatura.glb" download="Viatura.glb"><img src="media/viatura.webp" alt="">Viatura <span class="miudo">GLB</span></a>
+      <a href="models/Helicoptero.glb" download="Helicoptero.glb"><img src="media/helicoptero.webp" alt="">Helicóptero <span class="miudo">GLB</span></a>
+    </div>
+  </section>
+</main>
+<script>
+  'use strict';
+  const tomadas = [
+    [0, 'Esportivo de frente'],
+    [4.5, 'Atrás das viaturas'],
+    [8.5, 'Primeiro desvio'],
+    [12.5, 'Voo do helicóptero'],
+    [16.5, 'Vista lateral'],
+    [20, 'Segundo desvio'],
+    [24, 'Viatura se aproxima'],
+    [28, 'Passagem pela câmera']
+  ];
+  const filme = document.getElementById('filme');
+  const iniciar = document.querySelector('.iniciar');
+  const erro = document.getElementById('erro');
+  const lista = document.getElementById('lista');
+  const escolha = document.getElementById('escolha');
+  const contador = document.getElementById('contador');
+  const dois = valor => String(valor).padStart(2, '0');
+  const tempo = segundos => segundos.toFixed(1).replace('.', ',').padStart(4, '0') + ' s';
+  const botoes = [];
+  let ativo = -1;
+
+  function marcar(indice) {
+    if (indice === ativo) return;
+    if (ativo >= 0) botoes[ativo].removeAttribute('aria-current');
+    ativo = indice;
+    botoes[ativo].setAttribute('aria-current', 'true');
+    contador.textContent = dois(ativo + 1) + ' / ' + dois(tomadas.length);
+    escolha.selectedIndex = ativo;
+  }
+  function tocar() {
+    const pedido = filme.play();
+    if (pedido) pedido.catch(falha => {
+      if (falha.name !== 'AbortError') mostrarErro();
+    });
+  }
+  function irPara(indice) {
+    marcar(indice);
+    filme.currentTime = tomadas[indice][0];
+    tocar();
+  }
+  function mostrarErro() {
+    iniciar.hidden = true;
+    erro.hidden = false;
+  }
+  function acompanhar() {
+    let indice = tomadas.length - 1;
+    while (indice && filme.currentTime < tomadas[indice][0]) indice--;
+    marcar(indice);
+  }
+  tomadas.forEach(([inicio, nome], indice) => {
+    const li = document.createElement('li');
+    const botao = document.createElement('button');
+    botao.type = 'button';
+    const rotulo = document.createElement('span');
+    rotulo.className = 'miudo';
+    rotulo.textContent = tempo(inicio);
+    botao.append(rotulo, nome);
+    botao.addEventListener('click', () => irPara(indice));
+    botoes.push(botao);
+    li.append(botao);
+    lista.append(li);
+    escolha.add(new Option(tempo(inicio) + '  ·  ' + nome, indice));
+  });
+  iniciar.hidden = !filme.paused;
+  iniciar.addEventListener('click', tocar);
+  escolha.addEventListener('change', () => irPara(escolha.selectedIndex));
+  filme.addEventListener('play', () => { iniciar.hidden = true; erro.hidden = true; });
+  filme.addEventListener('error', mostrarErro);
+  if (filme.error) mostrarErro();
+  ['loadedmetadata', 'timeupdate', 'seeking', 'seeked', 'ended'].forEach(evento =>
+    filme.addEventListener(evento, acompanhar));
+  acompanhar();
+
+  const diante = document.getElementById('diante');
+  const frente = document.getElementById('frente');
+  function trocarCamera() {
+    frente.hidden = !diante.checked;
+    frente.previousElementSibling.hidden = diante.checked;
+  }
+  document.querySelector('.opcoes').addEventListener('change', trocarCamera);
+  trocarCamera();
+
+  const pintura = document.getElementById('pintura');
+  function comparar() {
+    const valor = pintura.valueAsNumber;
+    pintura.parentElement.style.setProperty('--x', valor + '%');
+    pintura.setAttribute('aria-valuetext', valor + '% vermelho e ' + (100 - valor) + '% azul');
+  }
+  pintura.addEventListener('input', comparar);
+  comparar();
+</script>
+</body>
+</html>
